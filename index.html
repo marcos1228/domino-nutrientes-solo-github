@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dominó dos Nutrientes do Solo - 28 Peças em Reta</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood-dark: #3f2817;
+            --wood-medium: #634026;
+            --card-mint: #c6ebd0;
+            --card-cream: #f4fbf6;
+            --card-border: #2e6b46;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--wood-dark);
+            background-image: 
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(0,0,0,0.07) 0px,
+                    rgba(0,0,0,0.07) 2px,
+                    transparent 2px,
+                    transparent 20px
+                ),
+                radial-gradient(circle at 50% 25%, #7a5131 0%, #3d2615 100%);
+            color: #1f2937;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .domino-tile {
+            background: linear-gradient(145deg, #c9eed3 0%, #a5d7b4 100%);
+            border: 3px solid #2b6642;
+            border-radius: 18px;
+            box-shadow: 
+                0 6px 0 #1c472d,
+                0 10px 18px rgba(0, 0, 0, 0.38),
+                inset 0 2px 3px rgba(255, 255, 255, 0.75);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+            position: relative;
+        }
+
+        .domino-tile-inner {
+            background-color: #f4fbf6;
+            border: 2px solid #488c62;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .domino-hand-card:hover {
+            transform: translateY(-7px) scale(1.03);
+            z-index: 20;
+            box-shadow: 
+                0 12px 0 #1c472d,
+                0 16px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .nutrient-badge-top {
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            border: 1.8px dashed rgba(30, 41, 59, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: -7px;
+            z-index: 2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+        }
+
+        .nutrient-badge-bottom {
+            width: 52px;
+            height: 52px;
+            border-radius: 9999px;
+            border: 2px dashed rgba(30, 41, 59, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.14);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+            }
+            50% {
+                transform: scale(1.03);
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+        }
+
+        .drop-zone-pulse {
+            animation: pulseGlow 1.6s infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.78); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        .animate-shake {
+            animation: shakeError 0.4s ease-in-out;
+        }
+
+        .board-scroll::-webkit-scrollbar {
+            height: 11px;
+        }
+        .board-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.32);
+            border-radius: 8px;
+        }
+        .board-scroll::-webkit-scrollbar-thumb {
+            background: #9c7248;
+            border-radius: 8px;
+            border: 2px solid #593b22;
+        }
+        .board-scroll::-webkit-scrollbar-thumb:hover {
+            background: #b8895a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- ==================== MODAL: CONFIGURAÇÃO DA PARTIDA ==================== -->
+    <div id="modal-setup" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-[#f4fbf6] border-4 border-[#2b6642] rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl animate-pop-in my-auto">
+            <div class="text-center mb-5">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-3xl mb-2 shadow-sm">
+                    🌱
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-emerald-950">Dominó dos Nutrientes do Solo</h1>
+                <p class="text-xs sm:text-sm text-emerald-800/85 mt-1">
+                    Trilha em <strong>reta única</strong> com as <strong>28 peças originais</strong> e destravamento automático
+                </p>
+            </div>
+
+            <!-- Escolha do Modo de Jogo -->
+            <div class="mb-5">
+                <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-2">
+                    1. Escolha o Modo de Jogo
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="mode-selector">
+                    <button type="button" data-mode="bot" class="mode-btn active bg-emerald-600 text-white border-2 border-emerald-800 rounded-2xl p-3 text-center shadow-md transition cursor-pointer">
+                        <div class="text-xl mb-0.5">👤🤖</div>
+                        <div class="font-bold text-xs sm:text-sm">1 vs Bot</div>
+                        <div class="text-[10px] opacity-90">Contra IA</div>
+                    </button>
+                    <button type="button" data-mode="2p" class="mode-btn bg-white hover:bg-emerald-50 text-emerald-950 border-2 border-emerald-300 rounded-2xl p-3 text-center shadow-sm transition cursor-pointer">
+                        <div class="text-xl mb-0.5">👥</div>
+                        <div class="font-bold text-xs sm:text-sm">2 Pessoas</div>
+                        <div class="text-[10px] text-gray-500">Local</div>
+                    </button>
+                    <button type="button" data-mode="3p" class="mode-btn bg-white hover:bg-emerald-50 text-emerald-950 border-2 border-emerald-300 rounded-2xl p-3 text-center shadow-sm transition cursor-pointer">
+                        <div class="text-xl mb-0.5">👨‍👩‍👦</div>
+                        <div class="font-bold text-xs sm:text-sm">3 Pessoas</div>
+                        <div class="text-[10px] text-gray-500">Local</div>
+                    </button>
+                    <button type="button" data-mode="4p" class="mode-btn bg-white hover:bg-emerald-50 text-emerald-950 border-2 border-emerald-300 rounded-2xl p-3 text-center shadow-sm transition cursor-pointer">
+                        <div class="text-xl mb-0.5">👨‍👩‍👧‍👦</div>
+                        <div class="font-bold text-xs sm:text-sm">4 Pessoas</div>
+                        <div class="text-[10px] text-gray-500">Local</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nomes dos Participantes -->
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                        2. Nomes dos Jogadores
+                    </label>
+                    <button type="button" id="btn-random-names" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                        🎲 Sugerir Nomes Rápidos
+                    </button>
+                </div>
+                <div id="player-inputs-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- Regras da Partida -->
+            <div class="bg-emerald-100/80 border border-emerald-300 rounded-2xl p-3.5 mb-5 space-y-2">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                    <div id="bot-difficulty-box" class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-emerald-950">Dificuldade do Bot:</span>
+                        <select id="setup-difficulty" class="bg-white border border-emerald-400 text-emerald-950 text-xs font-bold rounded-xl px-3 py-1.5 focus:outline-none">
+                            <option value="normal">Normal</option>
+                            <option value="easy">Fácil</option>
+                        </select>
+                    </div>
+
+                    <div id="privacy-toggle-box" class="hidden items-center gap-2">
+                        <input type="checkbox" id="setup-privacy-screen" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                        <label for="setup-privacy-screen" class="text-xs font-semibold text-emerald-950 cursor-pointer">
+                            Ocultar cartas entre turnos (Passar o aparelho)
+                        </label>
+                    </div>
+
+                    <div class="text-[11px] text-emerald-900 font-semibold">
+                        ✅ +100 pts acerto • ❌ -25 pts e passa a vez
+                    </div>
+                </div>
+                <div class="text-[11px] text-emerald-800 border-t border-emerald-300/70 pt-1.5">
+                    🔓 <strong>Regra Anti-Trava:</strong> Se o monte acabar e todos os jogadores passarem a vez na mesma rodada sem encaixar, a peça da vez é revelada automaticamente na reta para o jogo nunca travar!
+                </div>
+            </div>
+
+            <button id="btn-start-match" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg border-b-4 border-emerald-800 transition cursor-pointer text-base sm:text-lg flex items-center justify-center gap-2">
+                <span>Iniciar Reta (28 Peças)</span>
+                <span>🚀</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== CABEÇALHO SUPERIOR & PLACAR ==================== -->
+    <header class="bg-emerald-950/95 backdrop-blur-md border-b-2 border-emerald-700/70 text-white px-3 py-2 sm:px-5 shadow-xl z-30">
+        <div class="max-w-7xl mx-auto flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🌱</span>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-emerald-100 leading-none">
+                            Dominó dos Nutrientes do Solo
+                        </h1>
+                        <span class="text-[10px] sm:text-xs text-emerald-300/85">Reta sequencial • 28 peças • Com destravamento automático</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="btn-guide" class="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 active:scale-95 text-amber-950 font-bold px-2.5 py-1.5 rounded-xl text-xs shadow transition cursor-pointer">
+                        <span>📖</span>
+                        <span>Guia</span>
+                    </button>
+
+                    <button id="btn-sound" title="Som" class="p-1.5 bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 rounded-xl border border-emerald-600/60 transition cursor-pointer text-xs">
+                        🔊
+                    </button>
+
+                    <button id="btn-open-setup" class="flex items-center gap-1 bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white font-bold px-2.5 py-1.5 rounded-xl text-xs border border-emerald-500/50 shadow transition cursor-pointer">
+                        <span>⚙️</span>
+                        <span>Jogadores / Novo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Placar Individual -->
+            <div id="scoreboard-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+    </header>
+
+    <!-- ==================== BARRA DE STATUS, MONTE E PASSAR A VEZ ==================== -->
+    <section class="max-w-7xl w-full mx-auto px-3 pt-2 pb-1 flex flex-wrap items-center justify-between gap-2">
+        <div id="turn-banner" class="flex-1 min-w-[240px] bg-emerald-950/90 border border-emerald-500/50 text-emerald-50 px-3.5 py-2 rounded-2xl shadow-lg flex items-center justify-between gap-2">
+            <span id="status-message" class="text-xs sm:text-sm font-medium">
+                Prepare-se para iniciar a partida!
+            </span>
+            <span id="board-progress-badge" class="shrink-0 text-[11px] font-bold bg-emerald-800/90 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-600/50">
+                Reta: 1/28
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="btn-draw" class="flex items-center gap-2 bg-amber-700 hover:bg-amber-600 disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold px-3.5 py-2 rounded-2xl border-2 border-amber-400/60 shadow-lg transition cursor-pointer">
+                <span class="text-base">🎴</span>
+                <div class="text-left leading-tight">
+                    <div class="text-xs uppercase tracking-wider">Comprar</div>
+                    <div id="boneyard-count" class="text-[10px] text-amber-200 font-normal">Monte: 13</div>
+                </div>
+            </button>
+
+            <button id="btn-pass" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold px-3.5 py-2.5 rounded-2xl border-2 border-slate-500/70 shadow-lg transition cursor-pointer text-xs uppercase tracking-wider">
+                <span>⏭️</span>
+                <span>Passar a Vez</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== MESA EM RETA ÚNICA (ESQUERDA ➔ DIREITA) ==================== -->
+    <main class="flex-1 w-full flex flex-col justify-center relative my-1 overflow-hidden">
+        <div class="max-w-7xl w-full mx-auto px-3 mb-1 flex flex-wrap justify-between items-center gap-2 text-[11px] sm:text-xs text-amber-100">
+            <div class="bg-black/45 px-3 py-1 rounded-full border border-white/15 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Início: <strong class="text-emerald-300">#01 Início do jogo</strong> ➔ Próximo encaixe na reta: <strong id="right-end-label" class="text-amber-300">N (Nitrogênio)</strong></span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-scroll-start" class="bg-black/50 hover:bg-black/70 text-amber-200 border border-white/20 px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer">
+                    ⏮️ Ver Início (#01)
+                </button>
+                <button type="button" id="btn-scroll-end" class="bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 border border-emerald-500/40 px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer">
+                    ⏭️ Ponta da Reta
+                </button>
+            </div>
+        </div>
+
+        <div id="board-viewport" class="board-scroll w-full overflow-x-auto overflow-y-hidden pt-4 pb-2.5 px-5 flex items-center min-h-[210px] sm:min-h-[225px]">
+            <div id="board-track" class="flex items-center gap-2 px-4">
+                <div id="played-tiles-container" class="flex items-center gap-2"></div>
+
+                <div id="slot-right" class="shrink-0 w-44 sm:w-48 h-[106px] sm:h-[114px] mt-5 rounded-2xl border-3 border-dashed border-emerald-300 bg-emerald-400/20 text-emerald-100 flex flex-col items-center justify-center gap-1 p-3 drop-zone-pulse text-center">
+                    <span id="next-seq-badge" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Peça #02</span>
+                    <span id="next-target-hint" class="text-[11px] sm:text-xs font-bold leading-snug">
+                        Encaixar: N (Nitrogênio)
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div id="edu-toast" class="pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-40 opacity-0 transition-all duration-300 transform -translate-y-3 max-w-md w-[92%]">
+            <div id="edu-toast-box" class="bg-emerald-900/95 border-2 border-emerald-400 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-3">
+                <div id="edu-toast-icon" class="text-2xl shrink-0 mt-0.5">🌱</div>
+                <div>
+                    <div id="edu-toast-title" class="font-bold text-emerald-300 text-xs uppercase tracking-wider">Conexão Correta!</div>
+                    <div id="edu-toast-body" class="text-xs sm:text-sm text-white leading-snug mt-0.5"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MÃO DO JOGADOR ATUAL ==================== -->
+    <footer class="bg-gradient-to-t from-black/85 via-black/65 to-black/30 pt-2 pb-3.5 px-3 border-t border-amber-200/20 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+                <div class="flex items-center gap-2">
+                    <span id="current-hand-avatar" class="text-base">🧑‍🌾</span>
+                    <span id="current-hand-title" class="text-xs sm:text-sm font-bold text-emerald-200 uppercase tracking-wider">
+                        Mão de Jogador 1
+                    </span>
+                    <span id="player-count-badge" class="bg-emerald-700 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
+                        7 peças
+                    </span>
+                </div>
+                <div class="text-[11px] text-amber-200/90">
+                    Confira o <strong>nutriente ou descrição</strong> que encaixa na ponta da reta • Se ninguém tiver e o monte acabar, todos passam para destravar
+                </div>
+            </div>
+
+            <div id="player-hand" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 py-1.5 px-1 min-h-[120px] max-h-[34vh] overflow-y-auto"></div>
+        </div>
+
+        <div id="privacy-curtain" class="hidden absolute inset-0 bg-emerald-950/95 backdrop-blur-md z-20 flex-col items-center justify-center p-4 text-center border-t-2 border-emerald-500">
+            <div id="curtain-avatar" class="text-4xl mb-1">👩‍🌾</div>
+            <h3 id="curtain-title" class="text-lg sm:text-xl font-bold text-white">Vez de Jogador 2</h3>
+            <p class="text-xs text-emerald-200 mb-3">Passe o dispositivo para este jogador antes de revelar as peças.</p>
+            <button id="btn-reveal-hand" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-amber-950 font-bold px-6 py-2.5 rounded-2xl shadow-lg transition cursor-pointer text-sm">
+                👁️ Mostrar Minhas Peças
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: GUIA DOS 14 NUTRIENTES ==================== -->
+    <div id="modal-guide" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div class="bg-[#f4fbf6] border-4 border-[#2b6642] rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop-in">
+            <div class="bg-[#2b6642] text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold">Guia Agronômico: Os 14 Nutrientes Minerais</h2>
+                    <p class="text-xs text-emerald-100">Textos exatos das 28 peças físicas do jogo</p>
+                </div>
+                <button id="close-guide" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-lg cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <div id="guide-content" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PÓDIO FINAL ==================== -->
+    <div id="modal-gameover" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-[#f4fbf6] border-4 border-[#2b6642] rounded-3xl max-w-xl w-full p-6 text-center shadow-2xl animate-pop-in my-auto">
+            <div id="gameover-emoji" class="text-5xl mb-2">🏆</div>
+            <h2 id="gameover-title" class="text-2xl font-bold text-emerald-950 mb-1">Fim de Jogo!</h2>
+            <p id="gameover-subtitle" class="text-xs sm:text-sm text-gray-700 mb-4">Confira o desempenho de cada participante:</p>
+            
+            <div id="podium-list" class="space-y-2.5 mb-5 text-left"></div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="btn-rematch" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold py-3 px-4 rounded-2xl shadow-lg border-b-4 border-emerald-800 transition cursor-pointer text-sm">
+                    🔄 Jogar Novamente (Mesmos Nomes)
+                </button>
+                <button id="btn-change-players" class="flex-1 bg-amber-500 hover:bg-amber-400 active:scale-95 text-amber-950 font-bold py-3 px-4 rounded-2xl shadow-lg border-b-4 border-amber-700 transition cursor-pointer text-sm">
+                    👥 Mudar Jogadores / Modo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const NUTRIENTS_DB = {
+            N: {
+                symbol: 'N', name: 'Nitrogênio', category: 'Macro',
+                bg: '#9ca3af', text: '#111827',
+                funcDesc: 'Constituinte de aminoácidos e proteínas.',
+                sympDesc: 'Clorose generalizada em folhas velhas, crescimento reduzido e queda na produtividade.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><ellipse cx="22" cy="22" rx="14" ry="7" transform="rotate(-18 22 22)" fill="#eab308" stroke="#854d0e" stroke-width="1.5"/><ellipse cx="44" cy="18" rx="13" ry="6.5" transform="rotate(14 44 18)" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/></svg>`
+            },
+            P: {
+                symbol: 'P', name: 'Fósforo', category: 'Macro',
+                bg: '#f87171', text: '#111827',
+                funcDesc: 'Produção e transferência de energia (ATP).',
+                sympDesc: 'Crescimento reduzido; manchas roxas/escuras surgindo nas folhas velhas.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><polygon points="30,3 40,16 34,16 42,30 22,18 28,18" fill="#facc15" stroke="#a16207" stroke-width="1.4"/><circle cx="15" cy="25" r="7" fill="#9333ea"/><text x="46" y="31" font-size="9" font-weight="bold" fill="#7f1d1d">ATP</text></svg>`
+            },
+            K: {
+                symbol: 'K', name: 'Potássio', category: 'Macro',
+                bg: '#f472b6', text: '#111827',
+                funcDesc: 'Constituinte de aminoácidos e proteínas.',
+                sympDesc: 'Clorose seguida de necrose nas margens das folhas velhas.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><ellipse cx="32" cy="20" rx="18" ry="9" fill="#4ade80" stroke="#166534" stroke-width="1.5"/><path d="M14 20 Q20 12 28 11 M14 20 Q20 28 28 29" stroke="#b45309" stroke-width="2.5" fill="none"/></svg>`
+            },
+            Ca: {
+                symbol: 'Ca', name: 'Cálcio', category: 'Macro',
+                bg: '#d8b4fe', text: '#111827',
+                funcDesc: 'Atua na formação, funcionamento e estabilidade da parede celular.',
+                sympDesc: 'Folhas novas com aspecto encarquilhado ou deformado, pontas queimadas (conhecidas como "queima de bordas").',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><rect x="12" y="8" width="17" height="11" rx="2" fill="#bbf7d0" stroke="#15803d" stroke-width="1.8"/><rect x="34" y="8" width="17" height="11" rx="2" fill="#bbf7d0" stroke="#15803d" stroke-width="1.8"/><rect x="23" y="22" width="18" height="11" rx="2" fill="#bbf7d0" stroke="#15803d" stroke-width="1.8"/></svg>`
+            },
+            Mg: {
+                symbol: 'Mg', name: 'Magnésio', category: 'Macro',
+                bg: '#34d399', text: '#111827',
+                funcDesc: 'Componente central da clorofila, indispensável para absorção de luz solar e para fotossíntese; atua como regulador osmótico e controla abertura e fechamento dos estômatos.',
+                sympDesc: 'Clorose internerval (entre as nervuras) nas folhas velhas.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><circle cx="32" cy="20" r="8" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/><text x="32" y="23" text-anchor="middle" font-size="8" font-weight="bold" fill="#fff">Mg</text><line x1="24" y1="20" x2="12" y2="12" stroke="#15803d" stroke-width="1.5"/><line x1="40" y1="20" x2="52" y2="12" stroke="#15803d" stroke-width="1.5"/></svg>`
+            },
+            S: {
+                symbol: 'S', name: 'Enxofre', category: 'Macro',
+                bg: '#a78bfa', text: '#111827',
+                funcDesc: 'Produção e transferência de energia (ATP) / aminoácidos sulfurados.',
+                sympDesc: 'Clorose uniforme e crescimento reduzido das folhas novas.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><ellipse cx="32" cy="20" rx="18" ry="9" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/><path d="M15 20 L49 20 M26 13 L30 20 M38 13 L42 20" stroke="#15803d" stroke-width="1.4"/></svg>`
+            },
+            B: {
+                symbol: 'B', name: 'Boro', category: 'Micro',
+                bg: '#38bdf8', text: '#111827',
+                funcDesc: 'Fundamental para germinação do grão de pólen, formação do tubo polínico e fixação de flores; atua na síntese de proteínas e do hormônio auxina.',
+                sympDesc: 'Deformação nas folhas novas, abortamento de flores e má formação de frutos.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><circle cx="32" cy="13" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.4"/><circle cx="24" cy="9" r="3.5" fill="#f472b6"/><circle cx="40" cy="9" r="3.5" fill="#f472b6"/><path d="M32 19 Q32 29 38 35" stroke="#eab308" stroke-width="2.2" fill="none"/></svg>`
+            },
+            Zn: {
+                symbol: 'Zn', name: 'Zinco', category: 'Micro',
+                bg: '#fde68a', text: '#111827',
+                funcDesc: 'Constituinte de desidrogenases e componente de ribossomos.',
+                sympDesc: 'Internódios curtos, com folhas novas pequenas, estreitas e cloróticas.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><line x1="32" y1="34" x2="32" y2="8" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="24" cy="14" rx="6.5" ry="3" transform="rotate(-25 24 14)" fill="#4ade80" stroke="#166534" stroke-width="1.1"/><ellipse cx="40" cy="18" rx="6.5" ry="3" transform="rotate(25 40 18)" fill="#4ade80" stroke="#166534" stroke-width="1.1"/><ellipse cx="25" cy="24" rx="6" ry="2.8" transform="rotate(-20 25 24)" fill="#4ade80" stroke="#166534" stroke-width="1.1"/></svg>`
+            },
+            Fe: {
+                symbol: 'Fe', name: 'Ferro', category: 'Micro',
+                bg: '#e2e8f0', text: '#111827',
+                funcDesc: 'Atua na ativação da enzima redutase do nitrato.',
+                sympDesc: 'Clorose internerval forte em folhas novas.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><ellipse cx="32" cy="20" rx="18" ry="9" fill="#fef08a" stroke="#15803d" stroke-width="1.5"/><path d="M15 20 L49 20 M23 20 L28 14 M33 20 L38 14 M23 20 L28 26 M33 20 L38 26" stroke="#15803d" stroke-width="1.8"/></svg>`
+            },
+            Mn: {
+                symbol: 'Mn', name: 'Manganês', category: 'Micro',
+                bg: '#7dd3fc', text: '#111827',
+                funcDesc: 'Atua no transporte de elétrons na fotossíntese e na oxidação/redução na síntese de lignina.',
+                sympDesc: 'Clorose internerval com pequenas manchas necróticas esbranquiçadas/acastanhadas.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><circle cx="26" cy="20" r="9" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/><path d="M36 14 A5.5 5.5 0 1 0 36 26 Z" fill="#f97316"/></svg>`
+            },
+            Cu: {
+                symbol: 'Cu', name: 'Cobre', category: 'Micro',
+                bg: '#fdba74', text: '#111827',
+                funcDesc: 'Atua no metabolismo do nitrogênio e na proteção contra a toxicidade e doenças.',
+                sympDesc: 'Folhas novas murchas e enroladas; pontas queimadas e curvadas para baixo.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><path d="M12 24 Q22 10 32 20 T52 16" stroke="#ea580c" stroke-width="2.2" fill="none"/><circle cx="22" cy="16" r="3" fill="#fbbf24"/><circle cx="42" cy="19" r="3" fill="#fbbf24"/></svg>`
+            },
+            Mo: {
+                symbol: 'Mo', name: 'Molibdênio', category: 'Micro',
+                bg: '#93c5fd', text: '#111827',
+                funcDesc: 'Atua na fixação biológica de N₂ e na enzima redutase do nitrato.',
+                sympDesc: 'Necrose ao redor das bordas das folhas e deformação foliar ("rabo de chicote").',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><rect x="12" y="12" width="15" height="15" rx="3" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.4"/><text x="19.5" y="22" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#fff">NO₃</text><path d="M29 19.5 L36 19.5" stroke="#1d4ed8" stroke-width="2"/><rect x="38" y="12" width="15" height="15" rx="3" fill="#34d399" stroke="#047857" stroke-width="1.4"/><text x="45.5" y="22" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#fff">NH₄</text></svg>`
+            },
+            Cl: {
+                symbol: 'Cl', name: 'Cloro', category: 'Micro',
+                bg: '#fca5a5', text: '#111827',
+                funcDesc: 'Atua na fotólise da água (reação de Hill).',
+                sympDesc: 'Folhas apresentam clorose seguida por um bronzeamento, murcha generalizada.',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><path d="M22 10 C22 10 14 20 14 25 A8 8 0 0 0 30 25 C30 20 22 10 22 10 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.4"/><path d="M34 20 L46 20 M42 16 L46 20 L42 24" stroke="#0284c7" stroke-width="1.8" fill="none"/><text x="49" y="23" font-size="8.5" font-weight="bold" fill="#0369a1">O₂</text></svg>`
+            },
+            Ni: {
+                symbol: 'Ni', name: 'Níquel', category: 'Micro',
+                bg: '#f9a8d4', text: '#111827',
+                funcDesc: 'Aumenta a resistência a doenças e melhora qualidade/tamanho dos frutos (enzima urease).',
+                sympDesc: 'Necrose parecida com a deficiência de ferro ou enxofre, bem como pontas arredondadas dos folíolos e colheres novas ("orelha de rato").',
+                svg: `<svg viewBox="0 0 64 40" class="w-10 h-6 mx-auto"><path d="M16 24 Q32 9 48 24 Q32 31 16 24 Z" fill="#4ade80" stroke="#166534" stroke-width="1.5"/><path d="M43 21 L48 24 L43 27 Z" fill="#92400e"/></svg>`
+            }
+        };
+
+        function build28TilesDeck() {
+            const tiles = [
+                {
+                    id: 1,
+                    left: { key: 'START', type: 'start', label: 'Início do jogo' },
+                    right: { key: 'N_DEF', type: 'element', nut: 'N' }
+                },
+                {
+                    id: 2,
+                    left: { key: 'N_DEF', type: 'text', nut: 'N', kind: 'Sintoma', text: 'Clorose generalizada em folhas velhas, crescimento reduzido e queda na produtividade' },
+                    right: { key: 'P_DEF', type: 'element', nut: 'P' }
+                },
+                {
+                    id: 3,
+                    left: { key: 'P_DEF', type: 'text', nut: 'P', kind: 'Sintoma', text: 'Crescimento reduzido; manchas roxas/escuras surgindo nas folhas velhas' },
+                    right: { key: 'K_DEF', type: 'element', nut: 'K' }
+                },
+                {
+                    id: 4,
+                    left: { key: 'K_DEF', type: 'text', nut: 'K', kind: 'Sintoma', text: 'Clorose seguida de necrose nas margens das folhas velhas' },
+                    right: { key: 'Ca_DEF', type: 'element', nut: 'Ca' }
+                },
+                {
+                    id: 5,
+                    left: { key: 'Ca_DEF', type: 'text', nut: 'Ca', kind: 'Sintoma', text: 'Folhas novas com aspecto encarquilhado ou deformado, pontas queimadas ("queima de bordas")' },
+                    right: { key: 'Mg_DEF', type: 'element', nut: 'Mg' }
+                },
+                {
+                    id: 6,
+                    left: { key: 'Mg_DEF', type: 'text', nut: 'Mg', kind: 'Sintoma', text: 'Clorose internerval (entre as nervuras) nas folhas velhas' },
+                    right: { key: 'S_DEF', type: 'element', nut: 'S' }
+                },
+                {
+                    id: 7,
+                    left: { key: 'S_DEF', type: 'text', nut: 'S', kind: 'Sintoma', text: 'Clorose uniforme e crescimento reduzido das folhas novas' },
+                    right: { key: 'B_DEF', type: 'element', nut: 'B' }
+                },
+                {
+                    id: 8,
+                    left: { key: 'B_DEF', type: 'text', nut: 'B', kind: 'Sintoma', text: 'Deformação nas folhas novas, abortamento de flores e má formação de frutos' },
+                    right: { key: 'Zn_DEF', type: 'element', nut: 'Zn' }
+                },
+                {
+                    id: 9,
+                    left: { key: 'Zn_DEF', type: 'text', nut: 'Zn', kind: 'Sintoma', text: 'Internódios curtos, com folhas novas pequenas, estreitas e cloróticas' },
+                    right: { key: 'Fe_DEF', type: 'element', nut: 'Fe' }
+                },
+                {
+                    id: 10,
+                    left: { key: 'Fe_DEF', type: 'text', nut: 'Fe', kind: 'Sintoma', text: 'Clorose internerval forte em folhas novas' },
+                    right: { key: 'Mn_DEF', type: 'element', nut: 'Mn' }
+                },
+                {
+                    id: 11,
+                    left: { key: 'Mn_DEF', type: 'text', nut: 'Mn', kind: 'Sintoma', text: 'Clorose internerval com pequenas manchas necróticas e esbranquiçadas' },
+                    right: { key: 'Cu_DEF', type: 'element', nut: 'Cu' }
+                },
+                {
+                    id: 12,
+                    left: { key: 'Cu_DEF', type: 'text', nut: 'Cu', kind: 'Sintoma', text: 'Folhas novas murchas e enroladas; pontas queimadas e curvadas para baixo' },
+                    right: { key: 'Mo_DEF', type: 'element', nut: 'Mo' }
+                },
+                {
+                    id: 13,
+                    left: { key: 'Mo_DEF', type: 'text', nut: 'Mo', kind: 'Sintoma', text: 'Necrose ao redor das bordas das folhas e deformação foliar ("rabo de chicote")' },
+                    right: { key: 'Cl_DEF', type: 'element', nut: 'Cl' }
+                },
+                {
+                    id: 14,
+                    left: { key: 'Cl_DEF', type: 'text', nut: 'Cl', kind: 'Sintoma', text: 'Folhas apresentam clorose seguida por um bronzeamento, murcha generalizada' },
+                    right: { key: 'Ni_DEF', type: 'element', nut: 'Ni' }
+                },
+                {
+                    id: 15,
+                    left: { key: 'Ni_DEF', type: 'text', nut: 'Ni', kind: 'Sintoma', text: 'Necrose parecida com a deficiência de ferro ou enxofre, bem como pontas arredondadas dos folíolos ("orelha de rato")' },
+                    right: { key: 'MG_CHLORO', type: 'text', nut: 'Mg', kind: 'Função', text: 'Componente central da clorofila, indispensável para absorção de luz solar e para fotossíntese' }
+                },
+                {
+                    id: 16,
+                    left: { key: 'MG_CHLORO', type: 'element', nut: 'Mg' },
+                    right: { key: 'MG_STOMATA', type: 'text', nut: 'Mg', kind: 'Função', text: 'Atua como regulador osmótico e controla a abertura e fechamento dos estômatos' }
+                },
+                {
+                    id: 17,
+                    left: { key: 'MG_STOMATA', type: 'element', nut: 'K' },
+                    right: { key: 'SN_AMINO', type: 'text', nut: 'K', kind: 'Função', text: 'Constituinte de aminoácidos e proteínas' }
+                },
+                {
+                    id: 18,
+                    left: { key: 'SN_AMINO', type: 'double_element', nuts: ['S', 'N'] },
+                    right: { key: 'P_ATP', type: 'text', nut: 'P', kind: 'Função', text: 'Produção e transferência de energia (ATP)' }
+                },
+                {
+                    id: 19,
+                    left: { key: 'P_ATP', type: 'element', nut: 'P' },
+                    right: { key: 'CA_WALL', type: 'text', nut: 'Ca', kind: 'Função', text: 'Atua na formação, funcionamento e estabilidade da parede celular' }
+                },
+                {
+                    id: 20,
+                    left: { key: 'CA_WALL', type: 'element', nut: 'Ca' },
+                    right: { key: 'B_POLLEN', type: 'text', nut: 'B', kind: 'Função', text: 'Fundamental para germinação do grão de pólen, formação do tubo polínico e fixação de flores' }
+                },
+                {
+                    id: 21,
+                    left: { key: 'B_POLLEN', type: 'element', nut: 'B' },
+                    right: { key: 'B_AUXIN', type: 'text', nut: 'B', kind: 'Função', text: 'Atua na síntese de proteínas e do hormônio auxina' }
+                },
+                {
+                    id: 22,
+                    left: { key: 'B_AUXIN', type: 'element', nut: 'Zn' },
+                    right: { key: 'FE_NITRATE', type: 'text', nut: 'Zn', kind: 'Função', text: 'Constituinte de desidrogenases e componente de ribossomos' }
+                },
+                {
+                    id: 23,
+                    left: { key: 'FE_NITRATE', type: 'element', nut: 'Fe' },
+                    right: { key: 'MO_FIX', type: 'text', nut: 'Fe', kind: 'Função', text: 'Atua na ativação da enzima redutase do nitrato' }
+                },
+                {
+                    id: 24,
+                    left: { key: 'MO_FIX', type: 'element', nut: 'Mo' },
+                    right: { key: 'MN_CL_ELEC', type: 'text', nut: 'Mo', kind: 'Função', text: 'Atua na fixação biológica de N₂' }
+                },
+                {
+                    id: 25,
+                    left: { key: 'MN_CL_ELEC', type: 'double_element', nuts: ['Mn', 'Cl'] },
+                    right: { key: 'CU_METAB', type: 'text', nut: 'Mn', kind: 'Função', text: 'Atua no transporte de elétrons na fotossíntese e na oxidação/redução na síntese de lignina' }
+                },
+                {
+                    id: 26,
+                    left: { key: 'CU_METAB', type: 'element', nut: 'Cu' },
+                    right: { key: 'NI_RESIST', type: 'text', nut: 'Cu', kind: 'Função', text: 'Atua no metabolismo do nitrogênio e na proteção contra a toxicidade e doenças' }
+                },
+                {
+                    id: 27,
+                    left: { key: 'NI_RESIST', type: 'element', nut: 'Ni' },
+                    right: { key: 'NPK_END', type: 'text', nut: 'Ni', kind: 'Função', text: 'Aumenta a resistência a doenças e melhora qualidade/tamanho dos frutos' }
+                },
+                {
+                    id: 28,
+                    left: { key: 'NPK_END', type: 'triple_element', nuts: ['N', 'P', 'K'] },
+                    right: { key: 'END', type: 'end', label: 'Fim de jogo' }
+                }
+            ];
+
+            return {
+                startTile: tiles[0],
+                playableDeck: tiles.slice(1)
+            };
+        }
+
+        const KEY_LABELS = {
+            START: 'Início do jogo',
+            END: 'Fim de jogo',
+            N_DEF: 'N — Nitrogênio (Macro)',
+            P_DEF: 'P — Fósforo (Macro)',
+            K_DEF: 'K — Potássio (Macro)',
+            Ca_DEF: 'Ca — Cálcio (Macro)',
+            Mg_DEF: 'Mg — Magnésio (Macro)',
+            S_DEF: 'S — Enxofre (Macro)',
+            B_DEF: 'B — Boro (Micro)',
+            Zn_DEF: 'Zn — Zinco (Micro)',
+            Fe_DEF: 'Fe — Ferro (Micro)',
+            Mn_DEF: 'Mn — Manganês (Micro)',
+            Cu_DEF: 'Cu — Cobre (Micro)',
+            Mo_DEF: 'Mo — Molibdênio (Micro)',
+            Cl_DEF: 'Cl — Cloro (Micro)',
+            Ni_DEF: 'Ni — Níquel (Micro)',
+            MG_CHLORO: 'Função da Clorofila ➔ Mg (Magnésio)',
+            MG_STOMATA: 'Função Estômatos ➔ K (Potássio)',
+            SN_AMINO: 'Aminoácidos/Proteínas ➔ S / N',
+            P_ATP: 'Energia (ATP) ➔ P (Fósforo)',
+            CA_WALL: 'Parede Celular ➔ Ca (Cálcio)',
+            B_POLLEN: 'Grão de Pólen ➔ B (Boro)',
+            B_AUXIN: 'Hormônio Auxina ➔ Zn (Zinco)',
+            FE_NITRATE: 'Ribossomos ➔ Fe (Ferro)',
+            MO_FIX: 'Redutase do Nitrato ➔ Mo (Molibdênio)',
+            MN_CL_ELEC: 'Fixação de N₂ ➔ Mn / Cl',
+            CU_METAB: 'Transporte de Elétrons/Lignina ➔ Cu (Cobre)',
+            NI_RESIST: 'Metabolismo do N ➔ Ni (Níquel)',
+            NPK_END: 'Qualidade dos Frutos ➔ N-P-K (Fim de jogo)'
+        };
+
+        const PLAYER_PRESETS = [
+            { avatar: '🧑‍🌾', badgeBg: 'bg-emerald-600 border-emerald-200', defaultName: 'Jogador 1' },
+            { avatar: '👩‍🌾', badgeBg: 'bg-amber-600 border-amber-200', defaultName: 'Jogador 2' },
+            { avatar: '👨‍🔬', badgeBg: 'bg-sky-600 border-sky-200', defaultName: 'Jogador 3' },
+            { avatar: '👩‍🔬', badgeBg: 'bg-rose-600 border-rose-200', defaultName: 'Jogador 4' }
+        ];
+
+        const QUICK_NAMES_POOL = [
+            'Ana', 'Carlos', 'Bia', 'Lucas', 'Mariana', 'Pedro', 'Júlia', 'Rafael', 'Camila', 'Gabriel', 'Fernanda', 'Tiago'
+        ];
+
+        let setupConfig = {
+            mode: 'bot',
+            names: ['Jogador 1', 'Computador (Bot)', 'Jogador 3', 'Jogador 4'],
+            difficulty: 'normal',
+            privacyScreen: true
+        };
+
+        let gameState = {
+            players: [],
+            currentPlayerIdx: 0,
+            board: [],
+            rightEnd: null,
+            boneyard: [],
+            gameOver: false,
+            soundEnabled: true,
+            handHidden: false,
+            turnLocked: false,
+            consecutivePasses: 0
+        };
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type = 'place') {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'place') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(260, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.09);
+                    gain.gain.setValueAtTime(0.28, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(155, now);
+                    osc.frequency.linearRampToValueAtTime(115, now + 0.22);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.24);
+                } else if (type === 'select') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(540, now + 0.05);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'win') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(392, now);
+                    osc.frequency.setValueAtTime(493.88, now + 0.12);
+                    osc.frequency.setValueAtTime(587.33, now + 0.24);
+                    osc.frequency.setValueAtTime(783.99, now + 0.36);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+                    osc.start(now);
+                    osc.stop(now + 0.55);
+                }
+            } catch (e) {}
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function renderHalfHTML(half) {
+            if (half.type === 'start') {
+                return `
+                    <div class="w-1/2 h-full flex flex-col items-center justify-center p-1.5 text-center bg-emerald-100/80">
+                        <span class="font-display font-bold text-emerald-950 text-xs sm:text-sm leading-tight">
+                            Início do<br>jogo
+                        </span>
+                        <span class="mt-1 text-[10px] text-emerald-700 font-semibold">🌱 Solo</span>
+                    </div>
+                `;
+            }
+
+            if (half.type === 'end') {
+                return `
+                    <div class="w-1/2 h-full flex flex-col items-center justify-center p-1.5 text-center bg-emerald-100/80">
+                        <span class="font-display font-bold text-emerald-950 text-xs sm:text-sm leading-tight">
+                            Fim de<br>jogo
+                        </span>
+                        <span class="mt-1 text-[10px] text-emerald-700 font-bold">🏁 Completo</span>
+                    </div>
+                `;
+            }
+
+            if (half.type === 'triple_element') {
+                return `
+                    <div class="w-1/2 h-full flex flex-col items-center justify-center gap-0.5 p-1">
+                        <div class="flex items-center justify-center gap-1">
+                            <span class="w-6 h-6 rounded-full bg-gray-400 border border-dashed border-gray-800 text-[10px] font-bold flex items-center justify-center shadow-sm">N</span>
+                            <span class="w-6 h-6 rounded-full bg-red-400 border border-dashed border-gray-800 text-[10px] font-bold flex items-center justify-center shadow-sm">P</span>
+                            <span class="w-6 h-6 rounded-full bg-pink-400 border border-dashed border-gray-800 text-[10px] font-bold flex items-center justify-center shadow-sm">K</span>
+                        </div>
+                        <span class="text-[7.5px] font-bold uppercase px-1.5 bg-emerald-200/90 text-emerald-950 rounded-full">
+                            Macro • NPK
+                        </span>
+                    </div>
+                `;
+            }
+
+            if (half.type === 'double_element') {
+                const n1 = NUTRIENTS_DB[half.nuts[0]];
+                const n2 = NUTRIENTS_DB[half.nuts[1]];
+                return `
+                    <div class="w-1/2 h-full flex flex-col items-center justify-center gap-1 p-1">
+                        <div class="flex items-center gap-1">
+                            <div class="w-9 h-9 rounded-full border border-dashed border-slate-700 flex flex-col items-center justify-center shadow-sm" style="background:${n1.bg}">
+                                <span class="font-display font-bold text-[11px] leading-none">${n1.symbol}</span>
+                                <span class="text-[6.5px] font-semibold leading-none">${n1.name}</span>
+                            </div>
+                            <div class="w-9 h-9 rounded-full border border-dashed border-slate-700 flex flex-col items-center justify-center shadow-sm" style="background:${n2.bg}">
+                                <span class="font-display font-bold text-[11px] leading-none">${n2.symbol}</span>
+                                <span class="text-[6.5px] font-semibold leading-none">${n2.name}</span>
+                            </div>
+                        </div>
+                        <span class="text-[7.5px] font-bold uppercase px-1.5 bg-emerald-200/80 text-emerald-950 rounded-full">
+                            ${n1.category}
+                        </span>
+                    </div>
+                `;
+            }
+
+            if (half.type === 'element') {
+                const nut = NUTRIENTS_DB[half.nut];
+                return `
+                    <div class="w-1/2 h-full flex flex-col items-center justify-center p-1 relative">
+                        <div class="nutrient-badge-top" style="background-color: ${nut.bg}; color: ${nut.text};">
+                            ${nut.category}
+                        </div>
+                        <div class="nutrient-badge-bottom" style="background-color: ${nut.bg}; color: ${nut.text};">
+                            <span class="font-display font-bold text-sm leading-none">${nut.symbol}</span>
+                            <span class="text-[7.5px] font-semibold tracking-tight leading-tight mt-0.5 px-1 text-center truncate max-w-[48px]">${nut.name}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const nut = NUTRIENTS_DB[half.nut];
+            const badgeColor = half.kind === 'Sintoma' ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-sky-100 text-sky-900 border-sky-300';
+            return `
+                <div class="w-1/2 h-full flex flex-col items-center justify-between p-1 text-center">
+                    <span class="text-[7px] font-bold uppercase px-1.5 rounded border ${badgeColor}">
+                        ${half.kind}
+                    </span>
+                    <p class="text-[7.6px] sm:text-[8px] font-semibold text-gray-800 leading-[1.1] line-clamp-3 my-0.5">
+                        ${half.text}
+                    </p>
+                    <div class="w-full flex items-center justify-center">
+                        ${nut.svg}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createTileElement(tile, options = {}) {
+            const { isHand = false, owner = null } = options;
+
+            const outer = document.createElement('div');
+            outer.className = 'relative shrink-0 flex flex-col items-center';
+
+            if (owner) {
+                const tag = document.createElement('div');
+                tag.className = `mb-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold text-white border shadow-md flex items-center gap-1 whitespace-nowrap ${owner.badgeBg}`;
+                tag.innerHTML = `<span>${owner.avatar}</span><span>${owner.name}</span>`;
+                outer.appendChild(tag);
+            }
+
+            const sizeClasses = isHand
+                ? 'w-[162px] sm:w-[180px] h-[100px] sm:h-[108px]'
+                : 'w-[176px] sm:w-[196px] h-[108px] sm:h-[116px]';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = `domino-tile shrink-0 ${sizeClasses} p-1.5 flex items-center justify-center ${
+                isHand ? 'domino-hand-card cursor-pointer' : 'animate-pop-in'
+            }`;
+
+            wrapper.innerHTML = `
+                <div class="domino-tile-inner w-full h-full flex items-stretch relative">
+                    ${renderHalfHTML(tile.left)}
+                    <div class="w-[2px] bg-[#2b6642] my-1.5 shrink-0 rounded-full"></div>
+                    ${renderHalfHTML(tile.right)}
+                    <span class="absolute bottom-0.5 right-1 text-[7.5px] font-extrabold text-emerald-900/60">#${String(tile.id).padStart(2, '0')}</span>
+                </div>
+            `;
+
+            outer.appendChild(wrapper);
+            return outer;
+        }
+
+        function canPlayTile(tile) {
+            if (gameState.rightEnd === 'END') return false;
+            return tile.left.key === gameState.rightEnd;
+        }
+
+        function hasAnyValidMove(hand) {
+            return hand.some(tile => canPlayTile(tile));
+        }
+
+        let toastTimeout = null;
+        function showFeedbackToast(title, body, mode = 'ok') {
+            const toast = document.getElementById('edu-toast');
+            const box = document.getElementById('edu-toast-box');
+            const icon = document.getElementById('edu-toast-icon');
+            const titleEl = document.getElementById('edu-toast-title');
+            const bodyEl = document.getElementById('edu-toast-body');
+
+            if (mode === 'error') {
+                box.className = 'bg-red-950/95 border-2 border-red-400 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-3 animate-shake';
+                icon.textContent = '❌';
+                titleEl.className = 'font-bold text-red-300 text-xs uppercase tracking-wider';
+            } else if (mode === 'unlock') {
+                box.className = 'bg-amber-950/95 border-2 border-amber-400 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-3';
+                icon.textContent = '🔓';
+                titleEl.className = 'font-bold text-amber-300 text-xs uppercase tracking-wider';
+            } else {
+                box.className = 'bg-emerald-900/95 border-2 border-emerald-400 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-3';
+                icon.textContent = '✅';
+                titleEl.className = 'font-bold text-emerald-300 text-xs uppercase tracking-wider';
+            }
+
+            titleEl.textContent = title;
+            bodyEl.textContent = body;
+
+            toast.classList.remove('opacity-0', '-translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-3');
+            }, 4200);
+        }
+
+        function placeTileOnBoard(tile, player, isAutoUnlock = false) {
+            const matchedKey = gameState.rightEnd;
+            gameState.rightEnd = tile.right.key;
+            gameState.consecutivePasses = 0;
+
+            gameState.board.push({
+                tile,
+                ownerName: isAutoUnlock ? `Destravada (${player.name})` : player.name,
+                ownerAvatar: isAutoUnlock ? '🔓' : player.avatar,
+                ownerBadgeBg: isAutoUnlock ? 'bg-amber-700 border-amber-300' : player.badgeBg
+            });
+
+            if (!isAutoUnlock) {
+                player.hits += 1;
+                player.streak += 1;
+                const bonus = player.streak >= 2 ? 50 : 0;
+                const gained = 100 + bonus;
+                player.score += gained;
+
+                playSound('place');
+                const label = KEY_LABELS[matchedKey] || matchedKey;
+                showFeedbackToast(
+                    `${player.name} acertou! (+${gained} pts)`,
+                    `Peça #${String(tile.id).padStart(2, '0')} encaixada na reta em ${label}.`,
+                    'ok'
+                );
+            } else {
+                playSound('place');
+                showFeedbackToast(
+                    `Destravamento Automático! Peça #${String(tile.id).padStart(2, '0')} revelada`,
+                    `Como todos passaram a vez sem jogar, a peça de ${player.name} foi colocada na reta para o jogo continuar!`,
+                    'unlock'
+                );
+            }
+
+            renderAll();
+
+            const viewport = document.getElementById('board-viewport');
+            viewport.scrollTo({ left: viewport.scrollWidth, behavior: 'smooth' });
+        }
+
+        function tryAutoUnlockIfStalled() {
+            if (gameState.boneyard.length > 0) return false;
+            if (gameState.consecutivePasses < gameState.players.length) return false;
+
+            for (let i = 0; i < gameState.players.length; i++) {
+                const holder = gameState.players[i];
+                const tileIdx = holder.hand.findIndex(t => canPlayTile(t));
+                if (tileIdx !== -1) {
+                    const unlockedTile = holder.hand.splice(tileIdx, 1)[0];
+                    placeTileOnBoard(unlockedTile, holder, true);
+                    setStatusMessage(`🔓 Reta destravada! Peça #${String(unlockedTile.id).padStart(2, '0')} colocada na mesa.`, 'warn');
+
+                    if (checkEndCondition()) return true;
+
+                    gameState.currentPlayerIdx = (i + 1) % gameState.players.length;
+                    const nextP = gameState.players[gameState.currentPlayerIdx];
+                    gameState.handHidden = (!nextP.isBot && gameState.players.filter(p => !p.isBot).length > 1 && setupConfig.privacyScreen);
+                    renderAll();
+
+                    if (nextP.isBot) {
+                        setTimeout(executeBotTurn, 1250);
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function handlePlayerTileClick(index) {
+            const currentPlayer = gameState.players[gameState.currentPlayerIdx];
+            if (!currentPlayer || currentPlayer.isBot || gameState.gameOver || gameState.handHidden || gameState.turnLocked) return;
+
+            const tile = currentPlayer.hand[index];
+
+            if (!canPlayTile(tile)) {
+                gameState.turnLocked = true;
+                currentPlayer.errors += 1;
+                currentPlayer.streak = 0;
+                currentPlayer.score = Math.max(0, currentPlayer.score - 25);
+                gameState.consecutivePasses += 1;
+                playSound('error');
+
+                const expectedLabel = KEY_LABELS[gameState.rightEnd] || gameState.rightEnd;
+                const triedLabel = KEY_LABELS[tile.left.key] || tile.left.key;
+                const nextPlayer = gameState.players[(gameState.currentPlayerIdx + 1) % gameState.players.length];
+
+                showFeedbackToast(
+                    `Erro de ${currentPlayer.name}! (-25 pts • Passou a vez)`,
+                    `A reta pede [${expectedLabel}], mas você clicou em [${triedLabel}]. Vez de ${nextPlayer.name}!`,
+                    'error'
+                );
+                setStatusMessage(`❌ ${currentPlayer.name} errou (+1 Erro) e passou a vez para ${nextPlayer.name}...`, 'error');
+                renderScoreboard();
+
+                setTimeout(() => {
+                    gameState.turnLocked = false;
+                    if (!tryAutoUnlockIfStalled()) {
+                        advanceTurn();
+                    }
+                }, 1450);
+                return;
+            }
+
+            currentPlayer.hand.splice(index, 1);
+            placeTileOnBoard(tile, currentPlayer, false);
+            advanceTurn();
+        }
+
+        function handleDrawPiece() {
+            const currentPlayer = gameState.players[gameState.currentPlayerIdx];
+            if (!currentPlayer || currentPlayer.isBot || gameState.gameOver || gameState.handHidden || gameState.turnLocked) return;
+
+            if (hasAnyValidMove(currentPlayer.hand)) {
+                setStatusMessage(`Você já possui a peça compatível na mão, ${currentPlayer.name}!`, 'warn');
+                return;
+            }
+
+            if (gameState.boneyard.length > 0) {
+                const drawn = gameState.boneyard.pop();
+                currentPlayer.hand.push(drawn);
+                playSound('select');
+                setStatusMessage(`${currentPlayer.name} comprou 1 peça do monte (${gameState.boneyard.length} restantes).`, 'info');
+                renderAll();
+            } else {
+                setStatusMessage(`O monte está vazio! Clique em "Passar a Vez" para continuar.`, 'warn');
+            }
+        }
+
+        function handlePassTurnButton() {
+            const currentPlayer = gameState.players[gameState.currentPlayerIdx];
+            if (!currentPlayer || currentPlayer.isBot || gameState.gameOver || gameState.handHidden || gameState.turnLocked) return;
+
+            gameState.consecutivePasses += 1;
+            playSound('select');
+
+            if (tryAutoUnlockIfStalled()) {
+                return;
+            }
+
+            const nextPlayer = gameState.players[(gameState.currentPlayerIdx + 1) % gameState.players.length];
+            showFeedbackToast(
+                `${currentPlayer.name} passou a vez`,
+                `Agora é a vez de ${nextPlayer.name} jogar na reta.`,
+                'ok'
+            );
+            setStatusMessage(`⏭️ ${currentPlayer.name} passou a vez para ${nextPlayer.name}.`, 'warn');
+            advanceTurn();
+        }
+
+        function advanceTurn() {
+            if (checkEndCondition()) return;
+
+            gameState.currentPlayerIdx = (gameState.currentPlayerIdx + 1) % gameState.players.length;
+            const nextPlayer = gameState.players[gameState.currentPlayerIdx];
+
+            if (nextPlayer.isBot) {
+                gameState.handHidden = false;
+                renderAll();
+                setStatusMessage(`🤖 ${nextPlayer.name} está verificando as peças...`, 'ai');
+                setTimeout(executeBotTurn, 1050);
+            } else {
+                const humanCount = gameState.players.filter(p => !p.isBot).length;
+                gameState.handHidden = (humanCount > 1 && setupConfig.privacyScreen);
+                renderAll();
+                setStatusMessage(`Vez de ${nextPlayer.name}! Encaixe na reta: ${KEY_LABELS[gameState.rightEnd] || gameState.rightEnd}.`, 'info');
+            }
+        }
+
+        function executeBotTurn() {
+            const bot = gameState.players[gameState.currentPlayerIdx];
+            if (!bot || !bot.isBot || gameState.gameOver) return;
+
+            let matchIdx = bot.hand.findIndex(t => canPlayTile(t));
+            while (matchIdx === -1 && gameState.boneyard.length > 0) {
+                bot.hand.push(gameState.boneyard.pop());
+                playSound('select');
+                matchIdx = bot.hand.findIndex(t => canPlayTile(t));
+            }
+
+            if (matchIdx === -1) {
+                gameState.consecutivePasses += 1;
+                if (tryAutoUnlockIfStalled()) {
+                    return;
+                }
+                setStatusMessage(`🤖 ${bot.name} não tinha a peça compatível e passou a vez.`, 'warn');
+                advanceTurn();
+                return;
+            }
+
+            const chosenTile = bot.hand.splice(matchIdx, 1)[0];
+            placeTileOnBoard(chosenTile, bot, false);
+            advanceTurn();
+        }
+
+        function checkEndCondition() {
+            if (gameState.rightEnd === 'END' || gameState.board.length === 28) {
+                const lastPlayer = gameState.players[gameState.currentPlayerIdx];
+                if (lastPlayer) lastPlayer.score += 150;
+                finishGame('🏁 Reta completa! Todas as 28 peças foram conectadas até NPK • Fim de jogo!');
+                return true;
+            }
+
+            const finisher = gameState.players.find(p => p.hand.length === 0);
+            if (finisher) {
+                finisher.score += 200;
+                finishGame(`🏆 ${finisher.name} bateu primeiro (+200 pts de bônus)!`);
+                return true;
+            }
+
+            return false;
+        }
+
+        function finishGame(reasonText) {
+            gameState.gameOver = true;
+            gameState.handHidden = false;
+            renderAll();
+            playSound('win');
+
+            const ranking = [...gameState.players].sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                if (a.errors !== b.errors) return a.errors - b.errors;
+                return a.hand.length - b.hand.length;
+            });
+
+            const champion = ranking[0];
+            document.getElementById('gameover-emoji').textContent = champion.isBot ? '🤖' : '🏆';
+            document.getElementById('gameover-title').textContent = `Vitória de ${champion.name}!`;
+            document.getElementById('gameover-subtitle').textContent = reasonText;
+
+            const podiumList = document.getElementById('podium-list');
+            podiumList.innerHTML = '';
+
+            const medals = ['🥇', '🥈', '🥉', '4º'];
+            ranking.forEach((p, idx) => {
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-2xl border-2 flex items-center justify-between gap-2 ${
+                    idx === 0 ? 'bg-amber-100/90 border-amber-400 shadow-sm' : 'bg-white border-emerald-200'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl font-bold w-7 text-center">${medals[idx] || (idx + 1) + 'º'}</span>
+                        <span class="text-xl">${p.avatar}</span>
+                        <div>
+                            <div class="font-bold text-sm text-emerald-950">${p.name}</div>
+                            <div class="text-[11px] text-gray-600">
+                                Acertos: <strong class="text-emerald-700">${p.hits}</strong> • 
+                                Erros: <strong class="text-red-600">${p.errors}</strong> • 
+                                Restaram: <strong>${p.hand.length}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-display font-bold text-lg text-emerald-900">${p.score} pts</div>
+                    </div>
+                `;
+                podiumList.appendChild(row);
+            });
+
+            const modal = document.getElementById('modal-gameover');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function setStatusMessage(text, type = 'info') {
+            const el = document.getElementById('status-message');
+            const banner = document.getElementById('turn-banner');
+            el.textContent = text;
+
+            banner.className = 'flex-1 min-w-[240px] px-3.5 py-2 rounded-2xl shadow-lg flex items-center justify-between gap-2 transition-colors ';
+            if (type === 'error') {
+                banner.className += 'bg-red-950/95 border border-red-400 text-red-100';
+            } else if (type === 'warn') {
+                banner.className += 'bg-amber-950/90 border border-amber-400/70 text-amber-100';
+            } else if (type === 'ai') {
+                banner.className += 'bg-indigo-950/90 border border-indigo-400/60 text-indigo-100';
+            } else {
+                banner.className += 'bg-emerald-950/90 border border-emerald-500/50 text-emerald-50';
+            }
+        }
+
+        function renderScoreboard() {
+            const grid = document.getElementById('scoreboard-grid');
+            grid.innerHTML = '';
+
+            gameState.players.forEach((p, idx) => {
+                const isTurn = idx === gameState.currentPlayerIdx && !gameState.gameOver;
+                const card = document.createElement('div');
+                card.className = `rounded-xl px-2.5 py-1.5 border transition flex items-center justify-between gap-1.5 ${
+                    isTurn
+                        ? 'bg-amber-400/25 border-amber-300 shadow-md ring-2 ring-amber-300/60'
+                        : 'bg-emerald-900/60 border-emerald-700/60 opacity-85'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-base shrink-0">${p.avatar}</span>
+                        <div class="truncate">
+                            <div class="text-xs font-bold text-white truncate flex items-center gap-1">
+                                <span>${p.name}</span>
+                                ${isTurn ? '<span class="text-[9px] bg-amber-400 text-amber-950 px-1.5 rounded-full font-extrabold">VEZ</span>' : ''}
+                            </div>
+                            <div class="text-[10px] text-emerald-200 flex items-center gap-2">
+                                <span>🃏 ${p.hand.length}</span>
+                                <span class="text-red-300 font-semibold">❌ ${p.errors} ${p.errors === 1 ? 'erro' : 'erros'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-display font-bold text-sm sm:text-base text-amber-300 leading-none">${p.score}</div>
+                        <div class="text-[9px] text-emerald-300 uppercase">pts</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderAll() {
+            renderScoreboard();
+
+            const playedContainer = document.getElementById('played-tiles-container');
+            playedContainer.innerHTML = '';
+
+            gameState.board.forEach((item, idx) => {
+                if (idx > 0) {
+                    const arrow = document.createElement('div');
+                    arrow.className = 'shrink-0 w-6 h-6 rounded-full bg-emerald-800 border border-emerald-400 text-emerald-200 flex items-center justify-center text-xs font-bold shadow mt-5';
+                    arrow.textContent = '➔';
+                    playedContainer.appendChild(arrow);
+                }
+
+                playedContainer.appendChild(
+                    createTileElement(item.tile, {
+                        owner: {
+                            name: item.ownerName,
+                            avatar: item.ownerAvatar,
+                            badgeBg: item.ownerBadgeBg
+                        }
+                    })
+                );
+            });
+
+            document.getElementById('board-progress-badge').textContent = `Reta: ${gameState.board.length}/28`;
+
+            const slotRight = document.getElementById('slot-right');
+            const targetLabel = KEY_LABELS[gameState.rightEnd] || gameState.rightEnd;
+            document.getElementById('right-end-label').textContent = targetLabel;
+
+            if (!gameState.gameOver && gameState.board.length < 28) {
+                slotRight.classList.remove('hidden');
+                slotRight.classList.add('flex');
+                document.getElementById('next-seq-badge').textContent = `Peça #${String(gameState.board.length + 1).padStart(2, '0')}`;
+                document.getElementById('next-target-hint').textContent = `Encaixar: ${targetLabel}`;
+            } else {
+                slotRight.classList.add('hidden');
+                slotRight.classList.remove('flex');
+            }
+
+            const currentPlayer = gameState.players[gameState.currentPlayerIdx];
+            const handContainer = document.getElementById('player-hand');
+            handContainer.innerHTML = '';
+
+            if (currentPlayer) {
+                document.getElementById('current-hand-avatar').textContent = currentPlayer.avatar;
+                document.getElementById('current-hand-title').textContent = currentPlayer.isBot
+                    ? `Aguardando ${currentPlayer.name}...`
+                    : `Mão de ${currentPlayer.name}`;
+                document.getElementById('player-count-badge').textContent =
+                    `${currentPlayer.hand.length} ${currentPlayer.hand.length === 1 ? 'peça' : 'peças'}`;
+
+                if (!currentPlayer.isBot) {
+                    currentPlayer.hand.forEach((tile, index) => {
+                        const el = createTileElement(tile, { isHand: true });
+                        el.addEventListener('click', () => handlePlayerTileClick(index));
+                        handContainer.appendChild(el);
+                    });
+                } else {
+                    handContainer.innerHTML = `<div class="text-emerald-200/80 text-xs sm:text-sm py-8">🤖 O Computador está analisando as peças para continuar a reta...</div>`;
+                }
+            }
+
+            const curtain = document.getElementById('privacy-curtain');
+            if (gameState.handHidden && currentPlayer && !currentPlayer.isBot && !gameState.gameOver) {
+                document.getElementById('curtain-avatar').textContent = currentPlayer.avatar;
+                document.getElementById('curtain-title').textContent = `Vez de ${currentPlayer.name}`;
+                curtain.classList.remove('hidden');
+                curtain.classList.add('flex');
+            } else {
+                curtain.classList.add('hidden');
+                curtain.classList.remove('flex');
+            }
+
+            const btnDraw = document.getElementById('btn-draw');
+            const btnPass = document.getElementById('btn-pass');
+            document.getElementById('boneyard-count').textContent = `Monte: ${gameState.boneyard.length}`;
+
+            const canHumanAct = currentPlayer && !currentPlayer.isBot && !gameState.gameOver && !gameState.handHidden && !gameState.turnLocked;
+            const playerHasMove = canHumanAct ? hasAnyValidMove(currentPlayer.hand) : true;
+
+            btnDraw.disabled = !canHumanAct || playerHasMove || gameState.boneyard.length === 0;
+            btnPass.disabled = !canHumanAct;
+        }
+
+        function renderSetupInputs() {
+            const container = document.getElementById('player-inputs-container');
+            container.innerHTML = '';
+
+            const count = setupConfig.mode === 'bot' ? 2 : parseInt(setupConfig.mode.replace('p', ''), 10);
+
+            document.getElementById('bot-difficulty-box').classList.toggle('hidden', setupConfig.mode !== 'bot');
+            document.getElementById('privacy-toggle-box').classList.toggle('hidden', setupConfig.mode === 'bot');
+            document.getElementById('privacy-toggle-box').classList.toggle('flex', setupConfig.mode !== 'bot');
+
+            for (let i = 0; i < count; i++) {
+                const isBotSlot = (setupConfig.mode === 'bot' && i === 1);
+                const preset = PLAYER_PRESETS[i];
+                const currentVal = isBotSlot
+                    ? 'Computador (Bot)'
+                    : (setupConfig.names[i] && setupConfig.names[i] !== 'Computador (Bot)' ? setupConfig.names[i] : preset.defaultName);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex items-center gap-2 bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 shadow-sm';
+                wrapper.innerHTML = `
+                    <span class="text-xl">${isBotSlot ? '🤖' : preset.avatar}</span>
+                    <div class="flex-1">
+                        <div class="text-[10px] font-bold uppercase text-emerald-700">
+                            ${isBotSlot ? 'Oponente Automático' : `Pessoa ${i + 1}`}
+                        </div>
+                        <input type="text" maxlength="18" data-player-idx="${i}" value="${currentVal}" ${isBotSlot ? 'disabled' : ''}
+                            placeholder="Digite o nome..."
+                            class="player-name-input w-full text-sm font-bold text-gray-800 bg-transparent focus:outline-none ${isBotSlot ? 'opacity-70' : ''}">
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            }
+
+            document.querySelectorAll('.player-name-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.dataset.playerIdx, 10);
+                    setupConfig.names[idx] = e.target.value;
+                });
+            });
+        }
+
+        function startMatchFromSetup() {
+            document.querySelectorAll('.player-name-input').forEach(inp => {
+                const idx = parseInt(inp.dataset.playerIdx, 10);
+                const cleanName = inp.value.trim();
+                setupConfig.names[idx] = cleanName || PLAYER_PRESETS[idx].defaultName;
+            });
+
+            setupConfig.difficulty = document.getElementById('setup-difficulty').value;
+            setupConfig.privacyScreen = document.getElementById('setup-privacy-screen').checked;
+
+            const { startTile, playableDeck } = build28TilesDeck();
+            const shuffled = shuffle(playableDeck);
+
+            const totalPlayers = setupConfig.mode === 'bot' ? 2 : parseInt(setupConfig.mode.replace('p', ''), 10);
+            const cardsPerPlayer = totalPlayers === 2 ? 7 : 6;
+
+            const players = [];
+            let deckCursor = 0;
+
+            for (let i = 0; i < totalPlayers; i++) {
+                const isBot = (setupConfig.mode === 'bot' && i === 1);
+                const preset = PLAYER_PRESETS[i];
+                players.push({
+                    id: i,
+                    name: isBot ? 'Computador (Bot)' : (setupConfig.names[i] || preset.defaultName),
+                    avatar: isBot ? '🤖' : preset.avatar,
+                    badgeBg: isBot ? 'bg-indigo-600 border-indigo-200' : preset.badgeBg,
+                    isBot,
+                    hand: shuffled.slice(deckCursor, deckCursor + cardsPerPlayer),
+                    score: 0,
+                    errors: 0,
+                    hits: 0,
+                    streak: 0
+                });
+                deckCursor += cardsPerPlayer;
+            }
+
+            gameState.players = players;
+            gameState.currentPlayerIdx = 0;
+            gameState.board = [{
+                tile: startTile,
+                ownerName: 'Mesa (Início)',
+                ownerAvatar: '📌',
+                ownerBadgeBg: 'bg-slate-700 border-slate-300'
+            }];
+            gameState.rightEnd = startTile.right.key;
+            gameState.boneyard = shuffled.slice(deckCursor);
+            gameState.gameOver = false;
+            gameState.handHidden = false;
+            gameState.turnLocked = false;
+            gameState.consecutivePasses = 0;
+
+            document.getElementById('modal-setup').classList.add('hidden');
+            document.getElementById('modal-gameover').classList.add('hidden');
+            document.getElementById('modal-gameover').classList.remove('flex');
+
+            renderAll();
+            setStatusMessage(`Partida iniciada! Vez de ${players[0].name} conectar na reta a peça de Nitrogênio (N).`, 'info');
+        }
+
+        function populateGuideModal() {
+            const container = document.getElementById('guide-content');
+            container.innerHTML = '';
+
+            Object.values(NUTRIENTS_DB).forEach(nut => {
+                const card = document.createElement('div');
+                card.className = 'bg-white border-2 border-emerald-200 rounded-2xl p-3.5 flex items-start gap-3 shadow-sm';
+                card.innerHTML = `
+                    <div class="shrink-0 flex flex-col items-center">
+                        <div class="nutrient-badge-top" style="background-color: ${nut.bg}; color: ${nut.text};">${nut.category}</div>
+                        <div class="nutrient-badge-bottom" style="background-color: ${nut.bg}; color: ${nut.text};">
+                            <span class="font-display font-bold text-base leading-none">${nut.symbol}</span>
+                            <span class="text-[8px] font-semibold mt-0.5">${nut.name}</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 text-xs">
+                        <div class="font-bold text-emerald-950 text-sm mb-1">${nut.name} (${nut.symbol}) • ${nut.category}nutriente</div>
+                        <p class="text-sky-900 mb-1"><strong>Função:</strong> ${nut.funcDesc}</p>
+                        <p class="text-amber-900"><strong>Sintoma:</strong> ${nut.sympDesc}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => {
+                    b.className = 'mode-btn bg-white hover:bg-emerald-50 text-emerald-950 border-2 border-emerald-300 rounded-2xl p-3 text-center shadow-sm transition cursor-pointer';
+                });
+                btn.className = 'mode-btn active bg-emerald-600 text-white border-2 border-emerald-800 rounded-2xl p-3 text-center shadow-md transition cursor-pointer';
+                setupConfig.mode = btn.dataset.mode;
+                renderSetupInputs();
+            });
+        });
+
+        document.getElementById('btn-random-names').addEventListener('click', () => {
+            const picked = shuffle(QUICK_NAMES_POOL);
+            for (let i = 0; i < 4; i++) {
+                if (!(setupConfig.mode === 'bot' && i === 1)) {
+                    setupConfig.names[i] = picked[i];
+                }
+            }
+            renderSetupInputs();
+        });
+
+        document.getElementById('btn-start-match').addEventListener('click', startMatchFromSetup);
+        document.getElementById('btn-rematch').addEventListener('click', startMatchFromSetup);
+
+        document.getElementById('btn-open-setup').addEventListener('click', () => {
+            renderSetupInputs();
+            document.getElementById('modal-setup').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-change-players').addEventListener('click', () => {
+            document.getElementById('modal-gameover').classList.add('hidden');
+            document.getElementById('modal-gameover').classList.remove('flex');
+            renderSetupInputs();
+            document.getElementById('modal-setup').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-reveal-hand').addEventListener('click', () => {
+            gameState.handHidden = false;
+            playSound('select');
+            renderAll();
+        });
+
+        document.getElementById('btn-draw').addEventListener('click', handleDrawPiece);
+        document.getElementById('btn-pass').addEventListener('click', handlePassTurnButton);
+
+        document.getElementById('btn-scroll-start').addEventListener('click', () => {
+            document.getElementById('board-viewport').scrollTo({ left: 0, behavior: 'smooth' });
+        });
+
+        document.getElementById('btn-scroll-end').addEventListener('click', () => {
+            const vp = document.getElementById('board-viewport');
+            vp.scrollTo({ left: vp.scrollWidth, behavior: 'smooth' });
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', (e) => {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            e.currentTarget.textContent = gameState.soundEnabled ? '🔊' : '🔇';
+        });
+
+        const modalGuide = document.getElementById('modal-guide');
+        document.getElementById('btn-guide').addEventListener('click', () => {
+            modalGuide.classList.remove('hidden');
+            modalGuide.classList.add('flex');
+        });
+        document.getElementById('close-guide').addEventListener('click', () => {
+            modalGuide.classList.add('hidden');
+            modalGuide.classList.remove('flex');
+        });
+
+        window.onload = function () {
+            populateGuideModal();
+            renderSetupInputs();
+        };
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
